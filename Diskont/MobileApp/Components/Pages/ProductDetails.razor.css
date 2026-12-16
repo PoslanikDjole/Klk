@@ -1,0 +1,17 @@
+.details-icon {
+    height: 180px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 80px;
+    font-weight: bold;
+    color: white;
+    background: linear-gradient(135deg, #1F7A74, #12202F);
+}
+
+.details-price {
+    font-size: 1.6rem;
+    font-weight: bold;
+    color: #1F7A74;
+}

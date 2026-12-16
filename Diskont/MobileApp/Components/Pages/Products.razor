@@ -1,0 +1,100 @@
+@page "/"
+@inject HttpClient Http
+
+<h3 class="mb-3">Proizvodi</h3>
+
+@if (errorMessage != null)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+<div class="chips mb-3">
+    <button class="btn btn-sm @ChipClass(0)"
+            @onclick="() => SelectAsync(0)">Sve</button>
+    @foreach (Category c in categories)
+    {
+        <button class="btn btn-sm @ChipClass(c.IdCategory)"
+                @onclick="() => SelectAsync(c.IdCategory)">@c.Name</button>
+    }
+</div>
+
+@if (products == null)
+{
+    <p>Učitavanje...</p>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (Product p in products)
+        {
+            <div class="col-6">
+                <a class="card h-100 product-card" href="products/@p.IdProduct">
+                    <div class="product-icon">@Initial(p)</div>
+                    <div class="card-body p-2">
+                        <div class="fw-bold">@p.Name</div>
+                        <div class="text-muted small">@CategoryName(p.IdCategory)</div>
+                        <div class="price">@p.Price.ToString("N2") din</div>
+                        @if (p.Count == 0)
+                        {
+                            <span class="badge bg-secondary">nema na stanju</span>
+                        }
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private List<Product>? products;
+    private List<Category> categories = new List<Category>();
+    private int selectedCategory = 0;       // 0 = sve kategorije
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            categories = await Http.GetFromJsonAsync<List<Category>>("api/categories")
+                         ?? new List<Category>();
+            await LoadAsync();
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = $"Web API nije dostupan na adresi {Http.BaseAddress}";
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        string url = "api/products";
+        if (selectedCategory != 0)
+            url += $"?idCategory={selectedCategory}";
+
+        products = await Http.GetFromJsonAsync<List<Product>>(url);
+    }
+
+    private async Task SelectAsync(int idCategory)
+    {
+        selectedCategory = idCategory;
+        await LoadAsync();
+    }
+
+    // izabrana kategorija je popunjeno dugme, ostale su samo uokvirene
+    private string ChipClass(int idCategory)
+    {
+        return idCategory == selectedCategory ? "btn-primary" : "btn-outline-primary";
+    }
+
+    private string CategoryName(int idCategory)
+    {
+        Category? c = categories.FirstOrDefault(x => x.IdCategory == idCategory);
+        return c?.Name ?? "";
+    }
+
+    // prvo slovo naziva umesto slike proizvoda
+    private string Initial(Product p)
+    {
+        return string.IsNullOrEmpty(p.Name) ? "?" : p.Name.Substring(0, 1);
+    }
+}

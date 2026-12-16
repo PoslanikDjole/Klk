@@ -1,30 +1,19 @@
-# Diskont — Softversko inženjerstvo, Vežbe 5 (rešenje)
+# Diskont — Softversko inženjerstvo, Vežbe 9 (rešenje)
 
-## Šta je urađeno
+Novi projekat **BusinessLayer.Tests** (xUnit + Moq) sa unit testovima poslovne logike
+i jednim integracionim testom.
 
-**DataLayer** — svi repozitorijumi su kompletni (Add, Update, Delete, Get, GetAll + dodatne metode):
-
-| Repozitorijum | Dodatne metode |
+| Fajl | Sadržaj |
 |---|---|
-| `ProductRepository` | `GetByCategory` |
-| `CategoryRepository` | `GetByName` |
-| `UserRepository` | `GetByEmail` |
-| `RoleRepository` | — |
-| `OrderRepository` | `GetAllByUser`, `GetOrderByUser` (korpa = porudžbina sa `IsCompleted = 0`) |
-| `OrderItemRepository` | `GetByOrder`, `GetByOrderAndProduct` |
-
-Metode `Get…` vraćaju **`null`** kada red ne postoji.
-
-**BusinessLayer** — osnovni servisi sa validacijom:
-`ProductService`, `CategoryService`, `UserService`, a `OrderService` ima konstruktor i osnovne metode.
-
-## Rešenje Vežbi 5
-
-U `OrderService` su implementirane metode za korpu:
-`GetCart`, `GetCartItems`, `AddToCart`, `RemoveFromCart`, `Checkout`, `GetHistory`.
+| `BusinessLayer.Tests/ProductServiceTests.cs` | GetAvailable, Add (ispravan / prazno ime), Update nepostojećeg, `[Theory]` za cenu |
+| `BusinessLayer.Tests/UserServiceTests.cs` | Add (postojeći e-mail / novi korisnik), SetStatus |
+| `BusinessLayer.Tests/CategoryServiceTests.cs` | Add sa postojećim nazivom (samostalni zadatak 1) |
+| `BusinessLayer.Tests/ProductIntegrationTests.cs` | integracioni test: pravi `ProductRepository` i baza DiskontDB |
 
 ## Pokretanje
 
-1. Nad bazom `DiskontDB` izvršiti `Database/03_korpa.sql` (nova kolona `Orders.IsCompleted`).
-   Za novu bazu redom: `01_tabele.sql`, `02_podaci.sql`, `03_korpa.sql`.
-2. Otvoriti `Diskont.sln`, startni projekat **TestConsole**, Ctrl+F5.
+- Visual Studio: **Test › Test Explorer › Run All Tests** (Ctrl+R, A).
+- Terminal: `dotnet test`
+- Samo unit testovi (bez baze): `dotnet test --filter "Category!=Integration"`
+
+Integracioni test zahteva bazu DiskontDB (skripte iz foldera `Database`).

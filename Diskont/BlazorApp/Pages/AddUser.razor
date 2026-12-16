@@ -1,0 +1,49 @@
+@page "/users/new"
+@inject HttpClient Http
+@inject NavigationManager Navigation
+
+<h1>Novi korisnik</h1>
+
+@if (errorMessage != null)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+<div style="max-width: 400px">
+    <input class="form-control mb-2" placeholder="Ime" @bind="request.FirstName" />
+    <input class="form-control mb-2" placeholder="Prezime" @bind="request.LastName" />
+    <input class="form-control mb-2" type="email" placeholder="E-mail"
+           @bind="request.Email" />
+    <input class="form-control mb-3" type="password" placeholder="Lozinka"
+           @bind="request.Password" />
+
+    <button class="btn btn-primary" @onclick="AddAsync">Sačuvaj</button>
+    <button class="btn btn-secondary" @onclick="Back">Nazad</button>
+</div>
+
+@code {
+    private RegisterUserRequest request = new RegisterUserRequest();
+    private string? errorMessage;
+
+    private async Task AddAsync()
+    {
+        HttpResponseMessage response =
+            await Http.PostAsJsonAsync("api/users", request);
+
+        if (response.IsSuccessStatusCode)
+        {
+            Navigation.NavigateTo("users");     // nazad na listu
+        }
+        else
+        {
+            ErrorResponse? error =
+                await response.Content.ReadFromJsonAsync<ErrorResponse>();
+            errorMessage = error?.Message;      // npr. „E-mail nije ispravan”
+        }
+    }
+
+    private void Back()
+    {
+        Navigation.NavigateTo("users");
+    }
+}

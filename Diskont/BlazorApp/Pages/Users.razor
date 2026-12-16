@@ -1,0 +1,32 @@
+@page "/users"
+@inject HttpClient Http
+@inject NavigationManager Navigation
+
+<h1>Korisnici</h1>
+
+<button class="btn btn-primary mb-3" @onclick="GoToAdd">+ Novi korisnik</button>
+
+@foreach (User user in users)
+{
+    <div class="card mb-2">
+        <div class="card-body">
+            <h5 class="card-title">@user.FirstName @user.LastName</h5>
+            <p class="card-text mb-0">E-mail: @user.Email</p>
+        </div>
+    </div>
+}
+
+@code {
+    private List<User> users = new List<User>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        users = await Http.GetFromJsonAsync<List<User>>("api/users")
+                ?? new List<User>();
+    }
+
+    private void GoToAdd()
+    {
+        Navigation.NavigateTo("users/new");     // prelazak na stranicu sa formom
+    }
+}

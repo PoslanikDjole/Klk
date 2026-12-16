@@ -1,0 +1,52 @@
+@page "/products/{Id:int}"
+@inject HttpClient Http
+@inject NavigationManager Navigation
+
+<button class="btn btn-link px-0 mb-2" @onclick="Back">‹ Nazad</button>
+
+@if (product == null)
+{
+    <p>Učitavanje...</p>
+}
+else
+{
+    <div class="details-icon">@product.Name?.Substring(0, 1)</div>
+
+    <h3 class="mt-3">@product.Name</h3>
+    <p class="text-muted">@categoryName</p>
+    <p class="details-price">@product.Price.ToString("N2") din</p>
+
+    @if (product.Count > 0)
+    {
+        <p>Na stanju: @product.Count kom.</p>
+    }
+    else
+    {
+        <p class="text-danger">Trenutno nema na stanju</p>
+    }
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }             // broj iz adrese: products/3 -> Id = 3
+
+    private Product? product;
+    private string categoryName = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        product = await Http.GetFromJsonAsync<Product>($"api/products/{Id}");
+
+        if (product != null)
+        {
+            Category? category = await Http.GetFromJsonAsync<Category>(
+                $"api/categories/{product.IdCategory}");
+            categoryName = category?.Name ?? "";
+        }
+    }
+
+    private void Back()
+    {
+        Navigation.NavigateTo("");          // nazad na listu proizvoda
+    }
+}
