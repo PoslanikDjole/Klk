@@ -56,21 +56,6 @@ namespace BusinessLayer.Tests
             mock.Verify(r => r.Add(user), Times.Once());
         }
 
-        // samostalni zadatak 3
-        [Fact]
-        public void SetStatus_BlokiranjeKorisnika_CuvaStatusFalse()
-        {
-            Mock<IUserRepository> mock = new Mock<IUserRepository>();
-            mock.Setup(r => r.Get(5))
-                .Returns(new User { IdUser = 5, Status = true });
-            mock.Setup(r => r.Update(It.IsAny<User>())).Returns(true);
-            UserService service = new UserService(mock.Object);
-
-            bool result = service.SetStatus(5, false);
-
-            Assert.True(result);
-            mock.Verify(r => r.Update(It.Is<User>(u => u.IdUser == 5 && !u.Status)),
-                Times.Once());
-        }
+      
     }
 }

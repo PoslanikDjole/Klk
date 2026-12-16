@@ -66,39 +66,6 @@ namespace BusinessLayer.Tests
             mock.Verify(r => r.Add(It.IsAny<Product>()), Times.Never());
         }
 
-        // samostalni zadatak 2
-        [Fact]
-        public void Update_NepostojeciProizvod_BacaIzuzetak()
-        {
-            Mock<IProductRepository> mock = new Mock<IProductRepository>();
-            mock.Setup(r => r.Get(99)).Returns((Product?)null);
-            ProductService service = new ProductService(mock.Object);
-            Product product = new Product
-            {
-                IdProduct = 99, Name = "Kafa 200g", Price = 499, Count = 12,
-                IdCategory = 3
-            };
-
-            Assert.Throws<InvalidOperationException>(() => service.Update(product));
-            mock.Verify(r => r.Update(It.IsAny<Product>()), Times.Never());
-        }
-
-        // samostalni zadatak 4
-        [Theory]
-        [InlineData(0)]
-        [InlineData(-10)]
-        public void Add_CenaNijeVecaOdNule_BacaIzuzetak(decimal price)
-        {
-            Mock<IProductRepository> mock = new Mock<IProductRepository>();
-            ProductService service = new ProductService(mock.Object);
-            Product product = new Product
-            {
-                Name = "Kafa 200g", Price = price, Count = 12, IdCategory = 3
-            };
-
-            ArgumentException ex =
-                Assert.Throws<ArgumentException>(() => service.Add(product));
-            Assert.Equal("Cena mora biti veća od nule", ex.Message);
-        }
+      
     }
 }
